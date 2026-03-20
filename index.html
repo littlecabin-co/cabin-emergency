@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>先停一下</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: #F7F5F1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Hiragino Sans GB', Arial, sans-serif;
+    padding: 40px 24px;
+  }
+
+  .container {
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .cabin-label {
+    font-size: 11px;
+    color: #C4B49E;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 56px;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+
+  .cabin-label.visible { opacity: 1; }
+
+  .line {
+    font-size: 19px;
+    line-height: 1.5;
+    color: #4A4A4A;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+    margin-bottom: 18px;
+  }
+
+  .line.first {
+    font-size: 21px;
+    color: #3A3A3A;
+    margin-bottom: 24px;
+  }
+
+  .line.visible { opacity: 1; }
+
+  .divider {
+    width: 28px;
+    height: 1px;
+    background: #D4C4B0;
+    margin: 36px auto;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+
+  .divider.visible { opacity: 1; }
+
+  .breath-wrap {
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+
+  .breath-wrap.visible { opacity: 1; }
+
+  .breath-label {
+    font-size: 14px;
+    color: #A89885;
+    letter-spacing: 0.04em;
+    margin-bottom: 32px;
+  }
+
+  .breath-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #C4B49E;
+    margin: 0 auto;
+    animation: breathe 10s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+
+  .breath-circle.running { animation-play-state: running; }
+
+  @keyframes breathe {
+    0%   { transform: scale(0.8);  opacity: 0.3; }
+    40%  { transform: scale(1.18); opacity: 0.75; }
+    40.1%{ transform: scale(1.18); opacity: 0.75; }
+    100% { transform: scale(0.8);  opacity: 0.3; }
+  }
+
+  .breath-phase {
+    font-size: 13px;
+    color: #B8A897;
+    letter-spacing: 0.05em;
+    margin-top: 20px;
+    min-height: 20px;
+  }
+
+  .ending {
+    font-size: 15px;
+    color: #A89885;
+    font-style: italic;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+    margin-top: 44px;
+  }
+
+  .ending.visible { opacity: 1; }
+
+  .footer {
+    font-size: 11px;
+    color: #C4B49E;
+    letter-spacing: 0.08em;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+    margin-top: 48px;
+  }
+
+  .footer.visible { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="cabin-label" id="label">Little Cabin</div>
+
+  <div class="line first" id="l1"><!-- name 動態插入 --></div>
+  <div class="line" id="l2">停，等等</div>
+  <div class="line" id="l3">先等等</div>
+  <div class="line" id="l4">放下手機</div>
+  <div class="line" id="l5">什麼都不用現在決定</div>
+  <div class="line" id="l6">小屋已經先寄出一封信給妳</div>
+
+  <div class="divider" id="divider"></div>
+
+  <div class="breath-wrap" id="breathWrap">
+    <div class="breath-label">跟著這裡就好。</div>
+    <div class="breath-circle" id="circle"></div>
+    <div class="breath-phase" id="phase"></div>
+  </div>
+
+  <div class="ending" id="ending">好一點點就夠了。</div>
+  <div class="footer" id="footer">小屋在這裡。燈還亮著。</div>
+
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const email = params.get('email') || '';
+  const name = params.get('name') || '';
+
+  // 插入稱呼（有 name 才顯示）
+  const l1 = document.getElementById('l1');
+  if (name) {
+    l1.textContent = name + '，';
+  } else {
+    l1.style.display = 'none';
+  }
+
+  // webhook
+  fetch('https://hook.eu2.make.com/6bobp6d1fdf9ennwnlal59pr6588slzk', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, triggered_at: new Date().toISOString() })
+  }).catch(() => {});
+
+  // 淡入序列
+  function show(id, delay) {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('visible');
+    }, delay);
+  }
+
+  const gap = 2000;
+  let t = 400;
+
+  show('label', t); t += gap;
+  if (name) { show('l1', t); t += gap; }
+  show('l2', t); t += gap;
+  show('l3', t); t += gap;
+  show('l4', t); t += gap;
+  show('l5', t); t += gap;
+  show('l6', t); t += gap;
+  show('divider', t + 400); 
+
+  // 呼吸
+  const breathStart = t + 400 + 1200;
+  setTimeout(() => {
+    show('breathWrap', 0);
+    show('footer', 800);   // 和呼吸圓同時
+    show('ending', 10800); // 第二次呼吸開始時
+    setTimeout(() => {
+      const circle = document.getElementById('circle');
+      const phase = document.getElementById('phase');
+      circle.classList.add('running');
+
+      let count = 0;
+      const total = 6;
+
+      function tick() {
+        phase.textContent = '吸氣…';
+        setTimeout(() => { if (count < total) phase.textContent = '吐氣…'; }, 4000);
+      }
+
+      tick();
+
+      const iv = setInterval(() => {
+        count++;
+        if (count >= total) {
+          clearInterval(iv);
+          setTimeout(() => {
+            phase.textContent = '';
+            circle.classList.remove('running');
+            circle.style.transition = 'opacity 1.2s ease';
+            circle.style.opacity = '0.15';
+            // ending 已在第二次呼吸時出現，這裡不需要
+          }, 10000);
+        } else {
+          tick();
+        }
+      }, 10000);
+    }, 1000);
+  }, breathStart);
+</script>
+</body>
+</html>
